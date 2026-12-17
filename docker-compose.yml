@@ -1,0 +1,22 @@
+services:
+  mongodb:
+    image: mongo:7
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      retries: 10
+  backend:
+    build: ./backend
+    environment:
+      MONGO_URL: mongodb://mongodb:27017
+      JWT_SECRET: local-development-secret-change-me
+    depends_on:
+      mongodb: { condition: service_healthy }
+    ports: ["8000:8000"]
+  frontend:
+    build: ./frontend
+    depends_on: [backend]
+    ports: ["3000:80"]
+volumes:
+  mongo-data:
