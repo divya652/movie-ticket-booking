@@ -21,19 +21,11 @@ pipeline {
         '''
       }
     }
-    stage('Load images into Minikube') {
-      steps {
-        sh '''
-          minikube image load movie-backend:$TAG
-          minikube image load movie-frontend:$TAG
-        '''
-      }
-    }
     stage('Deploy to Kubernetes') {
       steps {
         script { env.DEPLOYING = 'true' }
         sh '''
-          kubectl config use-context minikube
+          kubectl config use-context docker-desktop
           bash k8s/create-secrets.sh
           kubectl apply -f k8s/mongodb.yaml
           kubectl rollout status deployment/mongodb --timeout=240s
